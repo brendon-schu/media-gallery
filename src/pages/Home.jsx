@@ -1,127 +1,135 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import ThumbnailCard from '../components/ThumbnailCard';
 import Header from '../components/Header';
-const apiURL = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '');
-const uploadsURL = import.meta.env.VITE_UPLOADS_URL.replace(/\/$/, '');
 
 const Home = () => {
-    const [artworks, setArtworks] = useState([]);
-    const [openItem, setOpenItem] = useState(null);
-    const { id } = useParams();
-    const navigate = useNavigate();
+  const [allArtworks, setAllArtworks] = useState([]);
+  const [openItem, setOpenItem] = useState(null);
+  const { id } = useParams();
+  const navigate = useNavigate();
 
-    const [categories, setCategories] = useState([]);
-    const [tags, setTags] = useState([]);
-    const [selectedCategory, setSelectedCategory] = useState('');
-    const [selectedTags, setSelectedTags] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedTag, setSelectedTag] = useState('');
 
-	const fetchFilteredArtworks = async () => {
-		const params = new URLSearchParams();
+  // Load once from static JSON
+  useEffect(() => {
+    (async () => {
+      const res = await fetch('/gallery.json', { cache: 'no-store' });
+      const data = await res.json();
+      setAllArtworks(Array.isArray(data) ? data : []);
+    })().catch(() => setAllArtworks([]));
+  }, []);
 
-		if (selectedCategory) params.append('categories', selectedCategory);
-		if (selectedTags.length > 0) params.append('tags', selectedTags.join(','));
+  // Derive categories/tags from JSON
+  const categories = useMemo(() => {
+    const set = new Set();
+    allArtworks.forEach(a => (a.categories || []).forEach(c => set.add(c)));
+    return Array.from(set).sort();
+  }, [allArtworks]);
 
-		const res = await fetch(`${apiURL}/artworks?${params.toString()}`);
-		const data = await res.json();
-		setArtworks(data);  // Assuming you already have setArtworks
-	};
+  const tags = useMemo(() => {
+    const set = new Set();
+    allArtworks.forEach(a => (a.tags || []).forEach(t => set.add(t)));
+    return Array.from(set).sort();
+  }, [allArtworks]);
 
-	const fetchCategories = async () => {
-		const res = await fetch(`${apiURL}/categories`);
-		const data = await res.json();
-		setCategories(data);
-	};
+  // Filter client-side
+  const artworks = useMemo(() => {
+    return allArtworks.filter(a => {
+        const cats = a.categories || [];
+        const ts = a.tags || [];
 
-	const fetchTags = async () => {
-		const res = await fetch(`${apiURL}/tags`);
-		const data = await res.json();
-		setTags(data);
-	};
+        const categoryOk = !selectedCategory || cats.includes(selectedCategory);
+        const tagsOk = !selectedTag || ts.includes(selectedTag);
 
-    const openOverlay = (item) => {
-        navigate(`/artwork/${item.id}`);
-        setOpenItem(item);
-    };
+        return categoryOk && tagsOk;
+    });
+  }, [allArtworks, selectedCategory, selectedTag]);
 
-    const closeOverlay = () => {
-        navigate('/');
-        setOpenItem(null);
-    };
+  const openOverlay = (item) => {
+    navigate(`/artwork/${item.id}`);
+    setOpenItem(item);
+  };
 
-    const clearFilters = () => {
-        setSelectedTags([]);
-        setSelectedCategory("");
+  const closeOverlay = () => {
+    navigate('/');
+    setOpenItem(null);
+  };
+
+  const clearFilters = () => {
+    setSelectedTag('');
+    setSelectedCategory('');
+  };
+
+  // Open overlay from URL id
+  useEffect(() => {
+    if (id && allArtworks.length > 0) {
+      const item = allArtworks.find(item => String(item.id) === String(id));
+      setOpenItem(item || null);
+    } else {
+      setOpenItem(null);
     }
+  }, [id, allArtworks]);
 
-	useEffect(() => {
-		fetchCategories();
-		fetchTags();
-		fetchFilteredArtworks();
-	}, []);
+  return (
+    <>
+      <Header />
 
-	useEffect(() => {
-		fetchFilteredArtworks();
-	}, [selectedCategory, selectedTags]);
+      <div className="p-4 text-center space-x-8">
+        <select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)}>
+          <option value="">Categories</option>
+          {categories.map(cat => (
+            <option key={cat} value={cat}>{cat}</option>
+          ))}
+        </select>
 
+        <select
+          value={selectedTag}
+          onChange={e => setSelectedTag(e.target.value)}
+        >
+          <option value="">Tags</option>
+          {tags.length === 0 ? (
+            <option value="" disabled>Tags</option>
+          ) : (
+            tags.map(tag => (
+              <option key={tag} value={tag}>{tag}</option>
+            ))
+          )}
+        </select>
 
-    // When data is loaded and there's an ID in the URL, open the correct item
-    useEffect(() => {
-        if (id && artworks.length > 0) {
-            const item = artworks.find(item => item.id === parseInt(id));
-            setOpenItem(item || null);
-        } else {
-            setOpenItem(null);  // Ensure overlay closes if no ID
-        }
-    }, [id, artworks]);
+        <button onClick={clearFilters} className="bg-gray-400 p-2 rounded-lg text-white">
+          Clear Filters
+        </button>
+      </div>
 
-    return (
-        <>
-            <Header />
+      <div className="p-4 grid grid-cols-3 gap-4">
+        {artworks.map((art) => (
+          <ThumbnailCard key={art.id} item={art} onClick={() => openOverlay(art)} />
+        ))}
+      </div>
 
-			<div className="p-4 text-center space-x-8">
-				<select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)}>
-					<option value="">Categories</option>
-					{categories.map(cat => (
-						<option key={cat} value={cat}>{cat}</option>
-					))}
-				</select>
-				<select value={selectedTags} onChange={e => setSelectedTags([...e.target.selectedOptions].map(o => o.value))}>
-					<option value="">Tags</option>
-					{tags.map(tag => (
-						<option key={tag} value={tag}>{tag}</option>
-					))}
-				</select>
-                <button onClick={clearFilters} className="bg-gray-400 p-2 rounded-lg text-white">Clear Filters</button>
-			</div>
+      {openItem && (
+        <div className="fixed inset-0 bg-black bg-opacity-90 flex z-50">
+          <div className="flex-1 flex items-center justify-center">
+            <img
+              src={openItem.image_path}
+              alt={openItem.title}
+              className="max-w-full max-h-full object-contain"
+            />
+          </div>
 
-            <div className="p-4 grid grid-cols-3 gap-4">
-                {artworks.map((art) => (
-                    <ThumbnailCard key={art.id} item={art} onClick={() => openOverlay(art)} />
-                ))}
-            </div>
-
-			
-            {/* Overlay Panel */}
-            {openItem && (
-                <div className="fixed inset-0 bg-black bg-opacity-90 flex z-50">
-                    {/* Left: Full-size image container */}
-                    <div className="flex-1 flex items-center justify-center">
-                        <img src={`${uploadsURL}${openItem.image_path}`} alt={openItem.title} className="max-w-full max-h-full object-contain" />
-                    </div>
-
-                    {/* Right Sidebar */}
-                    <div className="w-80 bg-white p-4 overflow-y-auto relative shadow-lg">
-                        <button className="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded" onClick={closeOverlay}>X</button>
-                        <h2 className="text-2xl font-bold mb-2">{openItem.title}</h2>
-                        <p className="mb-2">{openItem.description}</p>
-                        <p className="text-sm text-gray-500 mb-2">{openItem.creator}</p>
-                        <p className="text-sm text-gray-500">{openItem.date}</p>
-                    </div>
-                </div>
-            )}
-        </>
-    );
+          <div className="w-80 bg-white p-4 overflow-y-auto relative shadow-lg">
+            <button className="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded" onClick={closeOverlay}>X</button>
+            <h2 className="text-2xl font-bold mb-2">{openItem.title}</h2>
+            <p className="mb-2">{openItem.description}</p>
+            <p className="text-sm text-gray-500 mb-2">{openItem.creator}</p>
+            <p className="text-sm text-gray-500">{openItem.date}</p>
+          </div>
+        </div>
+      )}
+    </>
+  );
 };
 
 export default Home;

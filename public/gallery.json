@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "title": "Hoplite Study",
+    "description": "Oil-ish digital study.",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/sample1.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Hoplite", "Armor"]
+  },
+  {
+    "id": 2,
+    "title": "Hoplite Study",
+    "description": "Oil-ish digital study.",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/sample1.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Hoplite", "Armor"]
+  },
+  {
+    "id": 3,
+    "title": "Hoplite Study",
+    "description": "Oil-ish digital study.",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/sample1.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Hoplite", "Armor"]
+  },
+  {
+    "id": 4,
+    "title": "Hoplite Study",
+    "description": "Oil-ish digital study.",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/sample1.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Another", "Armor"]
+  }
+
+]
