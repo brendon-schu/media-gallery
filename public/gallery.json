@@ -1,8 +1,8 @@
 [
   {
     "id": 1,
-    "title": "Hoplite Study",
-    "description": "Oil-ish digital study.",
+    "title": "Frost Alpina",
+    "description": "Coming soon...",
     "creator": "Brendon Schumacker",
     "date": "2026",
     "image_path": "/images/sample1.jpg",
@@ -11,33 +11,64 @@
   },
   {
     "id": 2,
-    "title": "Hoplite Study",
-    "description": "Oil-ish digital study.",
+    "title": "Mistika",
+    "description": "Coming soon...",
     "creator": "Brendon Schumacker",
     "date": "2026",
-    "image_path": "/images/sample1.jpg",
+    "image_path": "/images/sample4.jpg",
     "categories": ["Mythology"],
     "tags": ["Hoplite", "Armor"]
   },
   {
     "id": 3,
-    "title": "Hoplite Study",
-    "description": "Oil-ish digital study.",
+    "title": "Pheanna Faith",
+    "description": "Coming soon...",
     "creator": "Brendon Schumacker",
     "date": "2026",
-    "image_path": "/images/sample1.jpg",
+    "image_path": "/images/sample6.jpg",
     "categories": ["Mythology"],
     "tags": ["Hoplite", "Armor"]
   },
   {
     "id": 4,
-    "title": "Hoplite Study",
-    "description": "Oil-ish digital study.",
+    "title": "Summiti Kanna",
+    "description": "Coming soon...",
     "creator": "Brendon Schumacker",
     "date": "2026",
-    "image_path": "/images/sample1.jpg",
+    "image_path": "/images/sample7.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Another", "Armor"]
+  },
+  {
+    "id": 5,
+    "title": "Blaze Volcanic",
+    "description": "Coming soon...",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/sample8.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Another", "Armor"]
+  },
+  {
+    "id": 6,
+    "title": "Tiresius at Oracle",
+    "description": "Coming soon...",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/tiresius.jpg",
+    "categories": ["Mythology"],
+    "tags": ["Another", "Armor"]
+  },
+  {
+    "id": 7,
+    "title": "Aridon",
+    "description": "Coming soon...",
+    "creator": "Brendon Schumacker",
+    "date": "2026",
+    "image_path": "/images/aridon.jpg",
     "categories": ["Mythology"],
     "tags": ["Another", "Armor"]
   }
+
 
 ]

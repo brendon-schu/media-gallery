@@ -74,6 +74,7 @@ const Home = () => {
 
   return (
     <>
+    <div className="">
       <Header />
 
       <div className="p-4 text-center space-x-8">
@@ -103,31 +104,39 @@ const Home = () => {
         </button>
       </div>
 
-      <div className="p-4 grid grid-cols-3 gap-4">
-        {artworks.map((art) => (
-          <ThumbnailCard key={art.id} item={art} onClick={() => openOverlay(art)} />
-        ))}
-      </div>
-
-      {openItem && (
-        <div className="fixed inset-0 bg-black bg-opacity-90 flex z-50">
-          <div className="flex-1 flex items-center justify-center">
-            <img
-              src={openItem.image_path}
-              alt={openItem.title}
-              className="max-w-full max-h-full object-contain"
-            />
-          </div>
-
-          <div className="w-80 bg-white p-4 overflow-y-auto relative shadow-lg">
-            <button className="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded" onClick={closeOverlay}>X</button>
-            <h2 className="text-2xl font-bold mb-2">{openItem.title}</h2>
-            <p className="mb-2">{openItem.description}</p>
-            <p className="text-sm text-gray-500 mb-2">{openItem.creator}</p>
-            <p className="text-sm text-gray-500">{openItem.date}</p>
-          </div>
+        <div className="p-4 max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4">
+            {artworks.map((art) => (
+            <ThumbnailCard key={art.id} item={art} onClick={() => openOverlay(art)} />
+            ))}
         </div>
-      )}
+
+    {openItem && (
+      <div className="fixed inset-0 bg-black bg-opacity-90 flex flex-col md:flex-row z-50">
+        {/* Image */}
+        <div className="flex-1 flex items-center justify-center p-2 md:p-0">
+          <img
+            src={openItem.image_path}
+            alt={openItem.title}
+            className="max-w-full max-h-[60vh] md:max-h-full object-contain"
+          />
+        </div>
+
+        {/* Details */}
+        <div className="w-full md:w-80 bg-white p-4 overflow-y-auto relative shadow-lg">
+          <button
+            className="absolute top-2 right-2 bg-red-500 text-white px-3 py-1 rounded"
+            onClick={closeOverlay}
+          >
+            X
+          </button>
+          <h2 className="text-2xl font-bold mb-2">{openItem.title}</h2>
+          <p className="mb-2">{openItem.description}</p>
+          <p className="text-sm text-gray-500 mb-2">{openItem.creator}</p>
+          <p className="text-sm text-gray-500">{openItem.date}</p>
+        </div>
+      </div>
+    )}
+    </div>
     </>
   );
 };
